@@ -324,7 +324,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-11-12b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-11-29a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -866,7 +866,7 @@ document.getElementById('homeBtn').addEventListener('click', goHome);
     const name = speechName(cleanName(item['俗名']) || cleanName(item['品名與內含量']) || '');
     if (ud) {
       const sp = udSpecial(item);
-      if (sp) return sp + '，' + name;
+      if (sp) { const ol = udLoc(item); return sp + '，' + (ol && !/^AA/i.test(ol) ? spellLoc(ol) + '，' : '') + name; } // 少用藥區:再唸原本的料位號(藥包機 AA 不唸)
       if (!isPacker(item)) return (spellLoc(udLoc(item)) || '無料位號') + '，' + name + (withDose && doseSay(item) ? '，' + doseSay(item) : '');
     }
     if (isPacker(item)) return '藥包機，' + name + '，請核對包數';
