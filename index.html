@@ -121,6 +121,29 @@
   #scanResult .warn { font-size: 17px; font-weight: 700; color: var(--red); }
   #scanResult.bad .loc, #scanResult.bad .nm { color: var(--red); }
   #scanResult .st { font-size: 14px; color: var(--sec); }
+  /* 和煬模式 */
+  .scan-tools { gap: 10px; flex-wrap: wrap; }
+  #scanRateBtn, #hyModeBtn, #hyVoiceBtn { background: var(--fill); border: none; color: var(--label); border-radius: 14px; font-size: 14px; font-weight: 600; padding: 7px 18px; }
+  #hyModeBtn.on { background: #6b4fbb; color: #fff; }
+  #hyBar { display: none; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+  #hyBar button { background: #fff; border: 1px solid #d8d8de; color: var(--label); border-radius: 14px; font-size: 14px; font-weight: 600; padding: 7px 16px; }
+  #hyCount { font-size: 14px; color: var(--sec); width: 100%; text-align: center; }
+  #hyInfo { display: none; background: #fff; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.7; }
+  #hyInfo h3 { margin: 6px 0 4px; font-size: 16px; }
+  #hyInfo .hd { display: flex; justify-content: space-between; align-items: center; }
+  #hyInfo .hd button { background: var(--fill); border: 0; border-radius: 12px; padding: 5px 14px; font-size: 14px; }
+  #hyInfo .hr { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  #hyInfo .hr .t { color: var(--sec); flex-shrink: 0; }
+  #hyInfo .hr .c { font-weight: 700; flex-shrink: 0; }
+  #scanResult.hy { color: #fff; }
+  #scanResult.hy .loc, #scanResult.hy .nm, #scanResult.hy .warn, #scanResult.hy .st { color: #fff; }
+  #scanResult.hy .cls { font-size: 44px; font-weight: 800; letter-spacing: 1px; }
+  #scanResult.hy .acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  #scanResult.hy .acts button { background: rgba(255,255,255,.92); color: #222; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; padding: 10px 18px; }
+  #scanResult.hy .acts select { font-size: 15px; border-radius: 12px; padding: 8px; border: 0; }
+  #scanResult.hy-pack { background: #2e9e4f; } #scanResult.hy-box { background: #2a6fdb; }
+  #scanResult.hy-prep { background: #e8801a; } #scanResult.hy-bag { background: #6e7681; }
+  #scanResult.hy-spec { background: #6b4fbb; } #scanResult.hy-half { background: #d92d20; }
   .scan-hist-title { display: none; font-size: 13px; color: var(--sec); margin: 6px 4px 0; }
   .scan-hist-item { display: flex; gap: 8px; align-items: baseline; background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 6px; font-size: 15px; }
   .scan-hist-item .t { color: var(--sec); font-size: 13px; flex-shrink: 0; }
@@ -275,7 +298,9 @@
     <div id="scanHint">掃描藥袋上的 QR Code,會唸出料位號</div>
     <div id="camBox"><video id="camV" playsinline muted></video><div id="camFlash"></div><button id="camZoom">放大 1×</button></div>
     <div id="camMsg"></div>
-    <div class="scan-tools"><button id="scanRateBtn">語速:慢</button></div>
+    <div class="scan-tools"><button id="scanRateBtn">語速:慢</button><button id="hyModeBtn">模式:一般</button></div>
+    <div id="hyBar"><button id="hyVoiceBtn">語音:開</button><button id="hyInfoBtn">流程說明</button><button id="hyHistBtn">歷史紀錄</button><div id="hyCount"></div></div>
+    <div id="hyInfo"></div>
     <div id="scanResult"></div>
     <div class="scan-hist-title">這次掃過的(點一下可再聽一次)</div>
     <div id="scanHistory"></div>
@@ -324,7 +349,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-11-29a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-11a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -811,6 +836,7 @@ document.getElementById('homeBtn').addEventListener('click', goHome);
   const histBox = document.getElementById('scanHistory');
   const startBtn = document.getElementById('scanStartBtn');
   let listening = false, manual = false, idleTimer = null, history = [], wakeLock = null;
+  let hyMode = false; // 和煬模式(每兩週的週四外出看診備藥)
   const lockMsg = document.getElementById('scanLockMsg');
   const manualBtn = document.getElementById('scanManualBtn');
 
@@ -996,6 +1022,7 @@ document.getElementById('homeBtn').addEventListener('click', goHome);
     if (!code) { showBad('讀不到藥品碼', '讀不到藥品碼'); return; }
     const item = findByScanCode(code) || findByLoc(text);
     if (!item) { showBad('查無此藥 ' + code, '查無此藥'); return; }
+    if (hyMode) { hyHandle(item); return; }
     const loc = String(item['料位號'] || '').trim();
     const name = cleanName(item['俗名']) || cleanName(item['品名與內含量']) || '';
     const packer = isPacker(item);
@@ -1200,10 +1227,147 @@ document.getElementById('homeBtn').addEventListener('click', goHome);
   };
   window.leaveScan = function() {
     listening = false; stopCam('');
+    if (hyMode) { hyMode = false; hyPaintMode(); }
     unlockScreen();
     if (window.speechSynthesis) speechSynthesis.cancel();
     scanInput.blur();
   };
+
+
+  // ==================== 和煬模式 ====================
+  // 分類:pack 藥包機自動 / box 有藥盒 / prep 沒藥盒→剝藥+夾鏈袋+備盤+畫紅 / bag 直接放藥袋 / spec 特殊用法直接放藥袋 / half 半粒(最優先)
+  const HY = {
+    pack: { label: '藥包機', act: '藥包機自動跑，不用處理', say: '藥包機自動，' },
+    box:  { label: '有藥盒', act: '撥進藥盒', say: '有藥盒，撥進藥盒，' },
+    prep: { label: '備盤', act: '剝出放夾鏈袋 → 丟備盤 → 藥單畫紅', say: '沒藥盒，剝藥放夾鏈袋，丟備盤，藥單畫紅，' },
+    bag:  { label: '放藥袋', act: '直接放進藥袋', say: '直接放藥袋，' },
+    spec: { label: '特殊用法', act: '特殊用法:直接放進藥袋', say: '特殊用法，直接放藥袋，' },
+    half: { label: '半粒', act: '剝半放夾鏈袋 → 丟備盤 → 藥單畫紅', say: '半粒，剝半放夾鏈袋，丟備盤，藥單畫紅，' }
+  };
+  const HY_ORDER = ['pack', 'box', 'prep', 'bag', 'spec'];
+  const HY_ALIAS = { '藥包機': 'pack', '自動': 'pack', '藥盒': 'box', '有藥盒': 'box', '備盤': 'prep', '沒藥盒': 'prep', '剝': 'prep',
+    '藥袋': 'bag', '放藥袋': 'bag', '直接': 'bag', '直接放藥袋': 'bag', '特殊': 'spec', '特殊用法': 'spec' };
+  function hyOverrides() { try { return JSON.parse(lsGet('hy_override', '{}')) || {}; } catch (e) { return {}; } }
+  function hyKey(item) { return String(item['物品碼'] || '').trim().toUpperCase(); }
+  // 優先順序:這支手機上手動改過的 > 試算表「和煬分類」欄 > 預設(料位號 AA 開頭=藥包機自動,其餘=備盤)
+  function hyClass(item) {
+    const ov = hyOverrides()[hyKey(item)];
+    if (ov && HY[ov]) return { cat: ov, src: '手動' };
+    const v = String(item['和煬分類'] || '').trim();
+    if (v && HY_ALIAS[v]) return { cat: HY_ALIAS[v], src: '清單' };
+    return { cat: isPacker(item) ? 'pack' : 'prep', src: '預設' };
+  }
+  let hyVoice = lsGet('hy_voice', '1') !== '0';
+  let hyLast = null; // 最後一筆 {item, cat, src, half, name, logIdx}
+  function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function hyLog() { try { return JSON.parse(lsGet('hy_log', '{}')) || {}; } catch (e) { return {}; } }
+  function hySaveLog(o) {
+    const ks = Object.keys(o).sort();
+    while (ks.length > 60) delete o[ks.shift()]; // 只留最近 60 天
+    lsSet('hy_log', JSON.stringify(o));
+  }
+  function hyTodayList() { return hyLog()[todayKey()] || []; }
+  function hyPaintCount() {
+    const l = hyTodayList(), n = l.filter(function(e){ return e.cat === 'prep' || e.cat === 'half'; }).length;
+    document.getElementById('hyCount').textContent = '今天已掃 ' + l.length + ' 筆(備盤/半粒 ' + n + ' 筆)';
+  }
+  function hySay(t, once) { if (hyVoice) speak(t, once !== false); }
+  function hyRender() {
+    const x = hyLast; if (!x) return;
+    const key = x.half ? 'half' : x.cat, c = HY[key];
+    revealResult();
+    resultBox.className = 'hy hy-' + key;
+    let note = '';
+    if (x.src === '預設' && !x.half) note = '<div class="st">這個藥不在和煬清單,依預設處理(可用下方「改分類」)</div>';
+    else if (x.src === '手動') note = '<div class="st">此手機手動指定的分類</div>';
+    const opts = HY_ORDER.map(function(k){ return '<option value="' + k + '"' + (k === x.cat ? ' selected' : '') + '>' + HY[k].label + '</option>'; }).join('');
+    resultBox.innerHTML = '<div class="cls">' + esc(c.label) + '</div><div class="nm">' + esc(x.name) + '</div>' +
+      '<div class="warn">' + esc(c.act) + '</div>' + note +
+      '<div class="acts"><button data-hy="half">' + (x.half ? '取消半粒' : '這筆是 0.5 粒') + '</button>' +
+      '<select data-hy="cls" title="改分類">' + opts + '</select></div>';
+  }
+  function hyLogUpdate() {
+    const o = hyLog(), l = o[todayKey()] || [], x = hyLast;
+    if (x && x.logIdx != null && l[x.logIdx]) { l[x.logIdx].cat = x.half ? 'half' : x.cat; o[todayKey()] = l; hySaveLog(o); }
+    hyPaintCount();
+  }
+  function hyHandle(item) {
+    const name = cleanName(item['俗名']) || cleanName(item['品名與內含量']) || '';
+    const k = hyClass(item);
+    const o = hyLog(), tk = todayKey(), l = o[tk] || [], d = new Date();
+    l.push({ t: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'), code: hyKey(item), name: name, cat: k.cat });
+    o[tk] = l; hySaveLog(o);
+    hyLast = { item: item, cat: k.cat, src: k.src, half: false, name: name, logIdx: l.length - 1 };
+    hyRender(); hyPaintCount();
+    const say = HY[k.cat].say + speechName(name);
+    hySay(say);
+    addHistory({ loc: HY[k.cat].label, name: name, say: say });
+  }
+  resultBox.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-hy="half"]');
+    if (!b || !hyLast) return;
+    hyLast.half = !hyLast.half; hyLogUpdate(); hyRender();
+    const key = hyLast.half ? 'half' : hyLast.cat;
+    hySay(HY[key].say + speechName(hyLast.name));
+  });
+  resultBox.addEventListener('change', function(e) {
+    const sel = e.target.closest('[data-hy="cls"]');
+    if (!sel || !hyLast) return;
+    const ov = hyOverrides(); ov[hyKey(hyLast.item)] = sel.value; lsSet('hy_override', JSON.stringify(ov));
+    hyLast.cat = sel.value; hyLast.src = '手動'; hyLogUpdate(); hyRender();
+    hySay(HY[hyLast.half ? 'half' : hyLast.cat].say + speechName(hyLast.name));
+  });
+  const hyModeBtn = document.getElementById('hyModeBtn'), hyBar = document.getElementById('hyBar'), hyInfo = document.getElementById('hyInfo');
+  const hyVoiceBtn = document.getElementById('hyVoiceBtn');
+  function hyPaintMode() {
+    hyModeBtn.textContent = hyMode ? '模式:和煬' : '模式:一般';
+    hyModeBtn.classList.toggle('on', hyMode);
+    hyBar.style.display = hyMode ? 'flex' : 'none';
+    if (!hyMode) { hyInfo.style.display = 'none'; resultBox.className = ''; resultBox.style.display = 'none'; hyLast = null; }
+    else hyPaintCount();
+    hyVoiceBtn.textContent = '語音:' + (hyVoice ? '開' : '關');
+  }
+  hyModeBtn.addEventListener('click', function() { hyMode = !hyMode; hyPaintMode(); if (hyMode) hySay('和煬模式'); });
+  hyVoiceBtn.addEventListener('click', function() {
+    hyVoice = !hyVoice; lsSet('hy_voice', hyVoice ? '1' : '0'); hyPaintMode();
+    if (!hyVoice && window.speechSynthesis) speechSynthesis.cancel();
+  });
+  function hyShow(html) { hyInfo.innerHTML = html; hyInfo.style.display = 'block'; }
+  document.getElementById('hyInfoBtn').addEventListener('click', function() {
+    hyShow('<div class="hd"><b>和煬週流程說明</b><button data-hy="close">關閉</button></div>' +
+      '<h3>每兩週的週四(和煬養護中心)</h3><div>醫師外出看診、開藥後,藥單藥袋會從藥局印表機印出來(約十點多),就可以開始備藥、丟藥盤。</div>' +
+      '<h3>怎麼用</h3><div>掃藥袋上的 QR Code,程式會唸出處理方式;劑量和用法要自己看藥單。</div>' +
+      '<h3>處理方式</h3>' +
+      '<div>🟢 <b>藥包機</b>:藥包機自動跑,不用處理。</div>' +
+      '<div>🔵 <b>有藥盒</b>:撥進藥包機的藥盒即可。</div>' +
+      '<div>🟠 <b>備盤</b>(沒有藥盒的藥):剝出來放夾鏈袋,藥丟備盤。</div>' +
+      '<div>⚪ <b>放藥袋</b>:藥或藥膏直接放進藥袋。</div>' +
+      '<div>🟣 <b>特殊用法</b>:直接放進藥袋。</div>' +
+      '<div>🔴 <b>半粒</b>(藥單上是 0.5 粒):不管原本是藥包機或藥盒,都要剝半、放夾鏈袋、丟備盤。</div>' +
+      '<h3>記得</h3><div>只要有丟備盤的藥(🟠、🔴),都要在<b>藥單上把那筆藥畫紅色</b>。</div>' +
+      '<h3>掃完發現分類不對?</h3><div>掃碼結果下方有「改分類」,選了之後這支手機以後都會照新的分類。「這筆是 0.5 粒」只影響這一筆。</div>');
+  });
+  document.getElementById('hyHistBtn').addEventListener('click', function() {
+    const o = hyLog(), ks = Object.keys(o).sort().reverse();
+    let h = '<div class="hd"><b>歷史紀錄</b><button data-hy="close">關閉</button></div>';
+    if (!ks.length) h += '<div style="color:#888;padding:8px 0">還沒有紀錄</div>';
+    ks.forEach(function(k) {
+      const l = o[k], n = l.filter(function(e){ return e.cat === 'prep' || e.cat === 'half'; }).length;
+      h += '<h3>' + k + '(共 ' + l.length + ' 筆,備盤/半粒 ' + n + ' 筆)</h3>';
+      l.forEach(function(e) { h += '<div class="hr"><span class="t">' + esc(e.t) + '</span><span class="c">' + esc((HY[e.cat] || HY.prep).label) + '</span><span>' + esc(e.name) + '</span></div>'; });
+      h += '<div style="padding-top:6px"><button data-hy="clr" data-d="' + k + '">刪除 ' + k + ' 的紀錄</button></div>';
+    });
+    hyShow(h);
+  });
+  hyInfo.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-hy]'); if (!b) return;
+    if (b.dataset.hy === 'close') hyInfo.style.display = 'none';
+    else if (b.dataset.hy === 'clr') {
+      if (!confirm('刪除 ' + b.dataset.d + ' 的紀錄?')) return;
+      const o = hyLog(); delete o[b.dataset.d]; hySaveLog(o); hyPaintCount(); document.getElementById('hyHistBtn').click();
+    }
+  });
+  hyPaintMode();
 
   if (window.speechSynthesis) speechSynthesis.getVoices(); // 先觸發語音清單載入
   window.__scanTest = { cleanName: cleanName, spellLoc: spellLoc, parseCode: parseCode };
@@ -1468,6 +1632,9 @@ document.getElementById('homeBtn').addEventListener('click', goHome);
 
 // ==================== 版本資訊(改版紀錄,手動維護) ====================
 const VERSION_HISTORY = [
+  { v: 'v1.4', items: [
+    '掃碼語音新增「和煬模式」:掃藥袋唸出藥包機/藥盒/備盤/放藥袋,可標半粒、有流程說明與歷史紀錄',
+  ]},
   { v: 'v1.3', items: [
     '新增語音查詢',
     '新增掃碼語音',
