@@ -16,7 +16,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { overflow-x: clip; width: 100%; overscroll-behavior-y: contain; }
   body { margin: 0; font-family: 'Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif; text-rendering: optimizeLegibility; background: var(--bg); color: var(--label); overflow-x: clip; width: 100%; -webkit-font-smoothing: antialiased; }
-  .screen { min-height: 100vh; min-height: 100dvh; display: none; flex-direction: column; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .screen { min-height: 100vh; min-height: 100dvh; display: none; flex-direction: column; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   .screen.active { display: flex; }
   body.no-tabs .screen { padding-bottom: env(safe-area-inset-bottom); }
   button { font-family: inherit; cursor: pointer; color: inherit; }
@@ -59,6 +59,16 @@
   .voice-msg { font-size: 13px; color: var(--sec); padding: 10px 16px 2px; }
   .voice-warn { color: var(--red); font-weight: 700; font-size: 14px; padding-top: 0; }
 
+  #moreBtn { position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); display: grid; place-items: center; z-index: 20; }
+  #moreBtn .tab-badge { display: none; position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; padding: 0 5px; }
+  #homeMenuMask { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.18); }
+  #homeMenu { position: fixed; right: 14px; top: calc(70px + env(safe-area-inset-top)); width: 230px; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 6px 0; z-index: 31; }
+  #homeMenu button { width: 100%; background: none; border: none; text-align: left; padding: 14px 18px; font-size: 16px; display: flex; gap: 12px; align-items: center; }
+  #homeMenu button + button { border-top: 1px solid #f0f2f4; }
+  #homeMenu button:active { background: #f3f5f7; }
+  #subBack { display: none; position: fixed; left: 8px; top: calc(10px + env(safe-area-inset-top)); z-index: 25; height: 44px; padding: 0 12px 0 6px; border: none; background: none; color: var(--accent); font-size: 17px; align-items: center; gap: 2px; }
+  body.sub #subBack { display: flex; }
+  body.sub #scanScreen h1.large, body.sub #moreScreen h1.large { padding-top: calc(58px + env(safe-area-inset-top)); }
   #emptyState { display: flex; flex-direction: column; padding: 0 16px; }
   .chip-grid { display: flex; flex-direction: column; gap: 10px; }
   .chip { position: relative; overflow: hidden; background: #fff; border: none; border-radius: 16px; padding: 0 20px; height: 72px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; text-align: left; color: var(--label); width: 100%; }
@@ -249,7 +259,15 @@
   <button class="a-close" id="aboutModalClose">關閉</button>
 </div></div>
 
+<button id="subBack" aria-label="返回首頁"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#2F7A57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 2 2 10 10 18"/></svg>首頁</button>
+<div id="homeMenuMask"></div>
+<div id="homeMenu" style="display:none">
+  <button id="menuScan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>掃碼語音</button>
+  <button id="menuUpdate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="menuUpdateTxt">更新資料</span></button>
+  <button id="menuMore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>區域與設定</button>
+</div>
 <div id="homeScreen" class="screen active">
+  <button id="moreBtn" aria-label="選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="#555"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span class="tab-badge" id="moreBadge"></span></button>
   <h1 class="large logo" id="bigTitle"><img src="round-192.png" alt="藥庫"></h1>
   <div class="topbar" id="topbar">
     <button class="back-btn" id="homeBtn" aria-label="回首頁">
@@ -266,9 +284,7 @@
   <div class="mode-row" id="modeRow" style="display:none"><button class="mode-pill" id="modeBtn" aria-label="語音模式">模式:調劑</button></div>
 
   <div id="emptyState">
-    <div class="chip-grid" id="chipGrid"></div>
-<div id="recentWrap">    <div class="sec-h"><span>最近查詢</span><button id="clearRecentBtn" aria-label="清除最近查詢">清除</button></div>
-    <div class="group" id="recentList"></div></div>
+    <div id="recentWrap" style="display:none"><div id="recentList"></div></div>
   </div>
 
   <div id="resultsState" style="display:none; flex:1; flex-direction:column;">
@@ -322,13 +338,8 @@
       <span class="row-badge" id="rowBadge"></span>
     </button>
   </div>
-  <div class="m-sec">其他區域</div>
+  <div class="m-sec">區域</div>
   <div class="m-group" id="areaList"></div>
-  <div class="m-sec">&nbsp;</div>
-  <div class="m-group">
-    <button class="m-row" id="recentRow" role="switch"><span class="label">最近查詢</span><span class="switch" id="recentSwitch" aria-checked="true"><i></i></span></button>
-  </div>
-  <div class="m-sec" style="margin-top:8px">在首頁顯示最近查過的藥品。關閉後首頁不顯示,也不再記錄。</div>
   <div class="m-group" style="margin-top:14px">
     <button class="m-row" id="keepRow" role="switch"><span class="label">螢幕恆亮</span><span class="switch" id="keepSwitch" aria-checked="true"><i></i></span></button>
   </div>
@@ -339,17 +350,12 @@
   </div>
 </div>
 
-<nav id="tabbar">
-  <button class="tab on" data-tab="homeScreen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5"/><path d="M9.5 13h5"/></svg>藥庫</button>
-  <button class="tab" data-tab="scanScreen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><line x1="4" y1="12" x2="20" y2="12"/></svg>掃碼語音</button>
-  <button class="tab" data-tab="moreScreen"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>更多<span class="tab-badge" id="moreBadge"></span></button>
-</nav>
 
 <script src="pinyin-pro.js"></script>
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-11a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-13a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -389,7 +395,7 @@ function updateHomeView() {
   document.getElementById('search').placeholder = activeFilter ? ('在' + activeFilter + '中搜尋') : '搜尋藥名、藥品碼、料位號';
   bt.classList.toggle('hidden', hasQuery);
   const mrow = document.getElementById('modeRow'); if (mrow) mrow.classList.toggle('on-results', showResults);
-  if (!showResults) renderRecent();
+  const mb = document.getElementById('moreBtn'); if (mb) mb.style.display = showResults ? 'none' : 'grid';
 }
 
 function setFilter(name) {
@@ -408,12 +414,10 @@ const RECENT_KEY = 'recent_codes';
 function getRecent() {
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch(e) { return []; }
 }
-function recentOn() { try { return localStorage.getItem('recent_on') === '1'; } catch(e) { return false; } } // 預設關閉:瀏覽器資料被清除後不會又自己打開
+function recentOn() { return false; } // 預設關閉:瀏覽器資料被清除後不會又自己打開
 function applyRecentSwitch() {
   const on = recentOn();
   document.getElementById('recentWrap').style.display = on ? '' : 'none';
-  const sw = document.getElementById('recentSwitch');
-  sw.classList.toggle('on', on); sw.setAttribute('aria-checked', on ? 'true' : 'false');
 }
 function addRecent(code) {
   if (!recentOn()) return;
@@ -442,11 +446,7 @@ function renderRecent() {
     box.appendChild(row);
   });
 }
-document.getElementById('clearRecentBtn').addEventListener('click', function(){
-  if (!confirm('清除全部最近查詢紀錄？')) return;
-  try { localStorage.removeItem(RECENT_KEY); } catch(e) {}
-  renderRecent();
-});
+
 
 // ==================== 首頁快速篩選磁磚(調劑檯/專調檯/兒科檯) ====================
 function startsWithAny(str, prefixes) {
@@ -518,6 +518,7 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   curScreen = id;
   document.body.classList.toggle('no-tabs', id === 'detailScreen');
+  document.body.classList.toggle('sub', id === 'scanScreen' || id === 'moreScreen');
   document.querySelectorAll('#tabbar .tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tab') === id); });
   if (entering && window.enterScan) window.enterScan();
   window.scrollTo({ top: 0 });
@@ -779,7 +780,7 @@ document.getElementById('search').addEventListener('input', function(){
 
 // ==================== 選單抽屜(篩選項目、更新、拖曳開合) ====================
 function renderCats() {
-  const grid = document.getElementById('chipGrid');
+  const grid = document.getElementById('chipGrid') || document.createElement('div');
   grid.innerHTML = '';
   CHIPS.forEach(function(c) {
     const f = FILTERS.find(function(x){ return x.name === c.name; });
@@ -793,7 +794,7 @@ function renderCats() {
   });
   const box = document.getElementById('areaList');
   box.innerHTML = '';
-  MENU_GROUPS[1].forEach(function(name) {
+  MENU_GROUPS[0].concat(MENU_GROUPS[1]).forEach(function(name) {
     const f = FILTERS.find(function(x){ return x.name === name; });
     const n = rawData.filter(function(d){ return f.test(d) && !isDiscontinued(d); }).length;
     const btn = document.createElement('button');
@@ -1909,6 +1910,24 @@ let edgeGestureActive = false; // 選單開合／詳細頁返回這兩個手勢�
 })();
 
 // ==================== App 啟動:直接進首頁,沒有登入畫面 ====================
+// ==================== 首頁 ⋯ 選單 ====================
+(function() {
+  const menu = document.getElementById('homeMenu'), mask = document.getElementById('homeMenuMask');
+  function open(on) { menu.style.display = on ? 'block' : 'none'; mask.style.display = on ? 'block' : 'none'; }
+  document.getElementById('moreBtn').addEventListener('click', function(e) { e.stopPropagation(); open(menu.style.display !== 'block'); });
+  mask.addEventListener('click', function() { open(false); });
+  document.getElementById('menuScan').addEventListener('click', function() { open(false); showScreen('scanScreen'); });
+  document.getElementById('menuMore').addEventListener('click', function() { open(false); showScreen('moreScreen'); });
+  document.getElementById('menuUpdate').addEventListener('click', function() {
+    const t = document.getElementById('menuUpdateTxt'); t.textContent = '更新中…';
+    checkAppUpdate(true).then(function(reloading) {
+      if (reloading) return;
+      return fetchData().then(function(ok) { if (ok) markUpdatesSeen(); t.textContent = ok ? '已更新' : '更新失敗'; setTimeout(function(){ t.textContent = '更新資料'; open(false); }, 900); });
+    });
+  });
+  document.getElementById('subBack').addEventListener('click', function() { showScreen('homeScreen'); updateHomeView(); });
+})();
+
 showScreen('homeScreen');
 updateHomeView();
 fetchData();
@@ -1941,12 +1960,7 @@ silentCheckAppUpdate(); // 打開 App 時悄悄檢查一次有沒有新版(有�
   document.addEventListener('touchcancel', function() { ok = false; }, { passive: true });
 })();
 
-document.getElementById('recentRow').addEventListener('click', function() {
-  try { localStorage.setItem('recent_on', recentOn() ? '0' : '1'); } catch(e) {}
-  applyRecentSwitch();
-  if (recentOn()) renderRecent();
-});
-applyRecentSwitch();
+document.getElementById('recentWrap').style.display = 'none';
 
 // ==================== 整個 App 螢幕恆亮 ====================
 // 預設開啟(清除瀏覽器資料後也是開);超過 KEEP_AWAKE_MS 沒操作就放掉,一碰螢幕又自動恢復。
