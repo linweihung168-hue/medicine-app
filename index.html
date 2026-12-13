@@ -12,7 +12,7 @@
 <link rel="icon" href="acorn-icon-192.png">
 <title>藥庫</title>
 <style>
-  :root { --bg:#EEF3F8; --card:#fff; --label:#000; --sec:#3C3C4399; --sep:#3C3C4329; --blue:#2F7A57; --accent:#2F7A57; --accent-soft:#2F7A5718; --gray-btn:#E5E5EA; --red:#FF3B30; --green:#34C759; --fill:#7676801F; }
+  :root { --bg:#F4F7F5; --card:#fff; --label:#000; --sec:#3C3C4399; --sep:#3C3C4329; --blue:#2F7A57; --accent:#2F7A57; --accent-soft:#2F7A5718; --gray-btn:#E5E5EA; --red:#FF3B30; --green:#34C759; --fill:#7676801F; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { overflow-x: clip; width: 100%; overscroll-behavior-y: contain; }
   body { margin: 0; font-family: 'Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif; text-rendering: optimizeLegibility; background: var(--bg); color: var(--label); overflow-x: clip; width: 100%; -webkit-font-smoothing: antialiased; }
@@ -86,18 +86,18 @@
   .mode-row { display: flex; justify-content: flex-end; padding: 0 16px 10px; margin-top: -6px; }
   .mode-row.on-results { display: none !important; }
   /* ===== 首頁:大麥克風(方案 A Apple Pure) ===== */
-  #micWrap { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 90px; }
-  body.sr #micWrap { display: flex; }
+  #micWrap { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 90px; }
+  body:not(.sr) .micbox, body:not(.sr) #micLab { display: none; }
   .micbox { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
   .ring { position: absolute; border-radius: 50%; inset: 0; margin: auto; pointer-events: none; }
-  .ring.r1 { width: 200px; height: 200px; background: radial-gradient(circle, #cfe6da, transparent 70%); opacity: .38; }
-  .ring.w { width: 130px; height: 130px; border: 2px solid rgba(47,122,87,.35); opacity: 0; }
-  .ring.spin { display: none; width: 148px; height: 148px; border: 3px solid transparent; border-top-color: var(--accent); border-right-color: rgba(47,122,87,.3); }
-  #micBtn { position: relative; z-index: 2; width: 120px; height: 120px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; color: #fff; background: var(--accent); box-shadow: 0 10px 26px rgba(47,122,87,.32); transition: transform .2s cubic-bezier(.22,.8,.3,1); padding: 0; }
+  .ring.r1 { width: 200px; height: 200px; background: radial-gradient(circle, #dcece5, transparent 70%); opacity: .7; }
+  .ring.w { width: 130px; height: 130px; border: 2px solid rgba(47,122,87,.38); opacity: 0; }
+  .ring.spin { display: none; width: 148px; height: 148px; border: 3px solid transparent; border-top-color: #1f5a3e; border-right-color: rgba(47,122,87,.38); }
+  #micBtn { position: relative; z-index: 2; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(47,122,87,.35); cursor: pointer; display: grid; place-items: center; color: #1f5a3e; background: linear-gradient(160deg,#ffffff,#e1e8e4); box-shadow: 0 8px 20px rgba(30,60,45,.12), inset 0 1px 1px #fff; transition: transform .2s cubic-bezier(.22,.8,.3,1); padding: 0; }
   #micBtn:active { transform: scale(.95); }
   #micBtn:focus-visible { outline: 3px solid #9ccbb4; outline-offset: 4px; }
   svg.ml { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  #micLab { font-size: 15px; color: #65736C; letter-spacing: .06em; min-height: 22px; text-align: center; padding: 0 20px; }
+  #micLab { margin-top: -18px; font-size: 15px; color: #5f6d66; letter-spacing: .06em; min-height: 22px; text-align: center; padding: 0 20px; }
   #micWrap.listening #micBtn { animation: micbreathe 1.6s ease-in-out infinite; }
   #micWrap.listening .ring.w { animation: micwave 1.8s cubic-bezier(.22,.8,.3,1) infinite; }
   #micWrap.listening .ring.w.w2 { animation-delay: .6s; } #micWrap.listening .ring.w.w3 { animation-delay: 1.2s; }
@@ -108,15 +108,24 @@
   @keyframes micbreathe { 50% { transform: scale(1.04); } }
   @keyframes micwave { 0% { transform: scale(.95); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes micspin { to { transform: rotate(360deg); } }
-  @keyframes micflash { 0% { transform: scale(.9); opacity: .2; } 40% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: .38; } }
+  @keyframes micflash { 0% { transform: scale(.9); opacity: .2; } 40% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: .7; } }
   /* 結果頁:右下角小麥克風 */
-  #micFab { display: none; position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--accent); color: #fff; place-items: center; box-shadow: 0 8px 20px rgba(47,122,87,.38); z-index: 12; padding: 0; }
+  #micFab { display: none; position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(47,122,87,.35); background: linear-gradient(160deg,#ffffff,#e1e8e4); color: #1f5a3e; place-items: center; box-shadow: 0 8px 20px rgba(30,60,45,.14), inset 0 1px 1px #fff; z-index: 12; padding: 0; }
   #micFab svg.ml { width: 24px; height: 24px; }
   #micFab.on { animation: micbreathe 1.2s ease-in-out infinite; }
   body.sr.results #micFab { display: grid; }
-  body.results #list { margin-bottom: 90px; }
+  /* 掃碼語音:首頁膠囊 + 結果頁小圓鈕 */
+  #scanPill { margin-top: 18px; height: 46px; min-width: 150px; padding: 0 20px; border-radius: 24px; border: 1px solid #d5dfd9; background: rgba(255,255,255,.85); color: #3a4442; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 9px; transition: transform .18s, background .2s; }
+  #scanPill:active { transform: scale(.96); background: #fff; }
+  #scanPill svg, #scanFab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #scanFab { display: none; position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; border: 1px solid #d5dfd9; background: rgba(255,255,255,.92); color: #3a4442; place-items: center; box-shadow: 0 4px 12px rgba(20,40,30,.1); z-index: 12; padding: 0; }
+  #scanFab svg { width: 24px; height: 24px; }
+  body.results #scanFab { display: grid; }
+  body.sr.results #scanFab { bottom: calc(90px + env(safe-area-inset-bottom)); }
+  body.results #list { margin-bottom: 160px; }
   /* 搜尋框清除鈕 */
   #clearBtn { display: none; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: none; background: #E5E5EA; color: #6b7570; font-size: 13px; line-height: 26px; padding: 0; }
+  #search::placeholder { color: #6f7d76; opacity: 1; }
   .search-wrap.has #clearBtn { display: block; }
   .search-wrap:focus-within { box-shadow: 0 0 0 4px rgba(47,122,87,.16), 0 0 0 1px var(--accent); }
   /* 模式:分段式切換 */
@@ -329,8 +338,10 @@
       <div class="micbox"><i class="ring r1"></i><i class="ring w"></i><i class="ring w w2"></i><i class="ring w w3"></i><i class="ring spin"></i>
         <button id="micBtn" aria-label="語音搜尋"><svg class="ml" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
       <div id="micLab" role="status" aria-live="polite">點擊語音搜尋</div>
+      <button id="scanPill" type="button"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>掃碼語音</button>
     </div>
   </div>
+  <button id="scanFab" type="button" aria-label="掃碼語音"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg></button>
   <button id="micFab" aria-label="語音搜尋"><svg class="ml" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 
   <div id="resultsState" style="display:none; flex:1; flex-direction:column;">
@@ -401,7 +412,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-13c'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-13d'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -1974,6 +1985,7 @@ let edgeGestureActive = false; // 選單開合／詳細頁返回這兩個手勢�
   document.getElementById('moreBtn').addEventListener('click', function(e) { e.stopPropagation(); open(menu.style.display !== 'block'); });
   mask.addEventListener('click', function() { open(false); });
   document.getElementById('menuScan').addEventListener('click', function() { open(false); showScreen('scanScreen'); });
+  ['scanPill','scanFab'].forEach(function(id){ document.getElementById(id).addEventListener('click', function() { showScreen('scanScreen'); }); });
   document.getElementById('menuMore').addEventListener('click', function() { open(false); showScreen('moreScreen'); });
   document.getElementById('menuUpdate').addEventListener('click', function() {
     const t = document.getElementById('menuUpdateTxt'); t.textContent = '更新中…';
