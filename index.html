@@ -59,10 +59,20 @@
   .voice-msg { font-size: 13px; color: var(--sec); padding: 10px 16px 2px; }
   .voice-warn { color: var(--red); font-weight: 700; font-size: 14px; padding-top: 0; }
 
-  #moreBtn { position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); display: grid; place-items: center; z-index: 20; }
+  #moreBtn { position: fixed; left: 0; top: 0; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(130,145,140,.45); background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(222,230,226,.82)); color: #4a5450; box-shadow: 0 6px 16px rgba(30,60,45,.14), inset 0 1px 1px #fff; -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); display: grid; place-items: center; padding: 0; z-index: 20; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 1; transition: opacity .5s ease, transform .3s cubic-bezier(.22,.8,.3,1); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #moreBtn { background: #eef1ef; } }
+  #moreBtn svg { width: 20px; height: 20px; fill: currentColor; }
+  #moreBtn:focus-visible { outline: 3px solid #9ccbb4; outline-offset: 3px; }
+  #moreBtn.snap { transition: left .3s cubic-bezier(.22,.8,.3,1), top .3s cubic-bezier(.22,.8,.3,1), opacity .5s ease, transform .3s cubic-bezier(.22,.8,.3,1); }
+  #moreBtn.drag { cursor: grabbing; transform: scale(1.06); transition: none; }
+  #moreBtn:active:not(.drag) { transform: scale(.94); }
+  #moreBtn.fade1 { opacity: .62; } #moreBtn.fade2 { opacity: .48; } #moreBtn.keep { opacity: .92 !important; }
+  #moreBtn.hide, body.results #moreBtn, body.typing #moreBtn { opacity: 0 !important; pointer-events: none; transform: scale(.7); }
   #moreBtn .tab-badge { display: none; position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; padding: 0 5px; }
-  #homeMenuMask { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.18); }
-  #homeMenu { position: fixed; right: 14px; top: calc(70px + env(safe-area-inset-top)); width: 230px; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 6px 0; z-index: 31; }
+  #homeMenuMask { display: none; position: fixed; inset: 0; z-index: 30; background: transparent; }
+  #homeMenu { position: fixed; left: 0; top: 0; width: 230px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; box-shadow: 0 10px 32px rgba(20,40,30,.22); padding: 6px 0; z-index: 31; transform-origin: top right; animation: menuin .22s cubic-bezier(.22,.8,.3,1); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #homeMenu { background: #fbfcfb; } }
+  @keyframes menuin { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
   #homeMenu button { width: 100%; background: none; border: none; text-align: left; padding: 14px 18px; font-size: 16px; display: flex; gap: 12px; align-items: center; }
   #homeMenu button + button { border-top: 1px solid #f0f2f4; }
   #homeMenu button:active { background: #f3f5f7; }
@@ -136,12 +146,12 @@
   /* 首頁:沒有 App 圖示,上方只留 ⋯;搜尋框寬一點、高一點 */
   #homeScreen { position: relative; max-width: 680px; }
   #bigTitle.logo { display: none; }
-  body:not(.results) #homeScreen .topbar { padding-top: calc(66px + env(safe-area-inset-top)); }
+  body:not(.results) #homeScreen .topbar { padding-top: calc(28px + env(safe-area-inset-top)); }
   #homeScreen .topbar { padding-left: 12px; padding-right: 12px; }
   #homeScreen .search-wrap { height: 60px; border-radius: 20px; }
   #homeScreen #search { font-size: 20px; }
   #homeScreen .mode-row { padding-right: 14px; }
-  @media (prefers-reduced-motion: reduce) { #micBtn, .ring, #micFab { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #micBtn, .ring, #micFab, #moreBtn, #homeMenu { animation: none !important; transition: none !important; } }
 
   /* 底部膠囊分頁列 */
   #tabbar { position: fixed; left: 20px; right: 20px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 64px; border-radius: 32px; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 8px 28px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.06); display: flex; align-items: center; justify-content: space-around; padding: 0 6px; z-index: 10; }
@@ -318,7 +328,7 @@
   <button id="menuMore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>區域與設定</button>
 </div>
 <div id="homeScreen" class="screen active">
-  <button id="moreBtn" aria-label="選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="#555"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span class="tab-badge" id="moreBadge"></span></button>
+  <button id="moreBtn" aria-label="選單"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="tab-badge" id="moreBadge"></span></button>
   <h1 class="large logo" id="bigTitle"><img src="round-192.png" alt="藥庫"></h1>
   <div class="topbar" id="topbar">
     <button class="back-btn" id="homeBtn" aria-label="回首頁">
@@ -412,7 +422,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-13f'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-14a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -454,7 +464,7 @@ function updateHomeView() {
   const mrow = document.getElementById('modeRow'); if (mrow) mrow.classList.toggle('on-results', showResults);
   document.body.classList.toggle('results', showResults);
   document.querySelector('.search-wrap').classList.toggle('has', hasQuery);
-  const mb = document.getElementById('moreBtn'); if (mb) mb.style.display = showResults ? 'none' : 'grid';
+  if (window.dotPlace) window.dotPlace();
 }
 
 function setFilter(name) {
@@ -557,6 +567,7 @@ function renderUpdateBadge() {
     if (n > 0) { el.style.display = 'flex'; el.textContent = String(n); }
     else { el.style.display = 'none'; }
   });
+  if (window.dotPlace) window.dotPlace();
 }
 function markUpdatesSeen() {
   try {
@@ -2004,9 +2015,75 @@ let edgeGestureActive = false; // 選單開合／詳細頁返回這兩個手勢�
 // ==================== App 啟動:直接進首頁,沒有登入畫面 ====================
 // ==================== 首頁 ⋯ 選單 ====================
 (function() {
-  const menu = document.getElementById('homeMenu'), mask = document.getElementById('homeMenuMask');
-  function open(on) { menu.style.display = on ? 'block' : 'none'; mask.style.display = on ? 'block' : 'none'; }
-  document.getElementById('moreBtn').addEventListener('click', function(e) { e.stopPropagation(); open(menu.style.display !== 'block'); });
+  const menu = document.getElementById('homeMenu'), mask = document.getElementById('homeMenuMask'), dot = document.getElementById('moreBtn'), searchEl = document.getElementById('search');
+  // ===== 浮動小白點:可拖曳、吸附左右邊、閒置變淡、記住位置(只在首頁出現) =====
+  const MG = 10, DOT_BOT = 24;
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  let dpos = { side: 'R', y: 0.62 }, dragging = false, menuOpen = false, idle1 = 0, idle2 = 0;
+  try { const j = JSON.parse(lsGet('dot_pos', '')); if (j && (j.side === 'L' || j.side === 'R') && typeof j.y === 'number') dpos = j; } catch (e) {}
+  function vw() { return (window.visualViewport ? window.visualViewport.width : window.innerWidth); }
+  function vh() { return (window.visualViewport ? window.visualViewport.height : window.innerHeight); }
+  function yMin() { // 避開搜尋框和模式切換
+    const row = document.getElementById('modeRow'), sw = document.querySelector('.search-wrap');
+    let b = 0; [row, sw].forEach(function(el){ if (el && el.offsetParent !== null) b = Math.max(b, el.getBoundingClientRect().bottom); });
+    return Math.max(60, b + 10);
+  }
+  function yRange() { const a = yMin(), c = Math.max(a, vh() - DOT_BOT - 48 - 70); return [a, c]; } // 底部多留一些,避開手機手勢列
+  function dotPlace(snap) {
+    const r = yRange(); dot.classList.toggle('snap', !!snap);
+    dot.style.left = (dpos.side === 'L' ? MG : vw() - 48 - MG) + 'px';
+    dot.style.top = (r[0] + dpos.y * (r[1] - r[0])) + 'px';
+  }
+  window.dotPlace = function(){ dotPlace(false); wakeDot(); };
+  function hasBadge() { const b = document.getElementById('moreBadge'); return !!(b && b.style.display === 'flex'); }
+  function wakeDot() {
+    clearTimeout(idle1); clearTimeout(idle2); dot.classList.remove('fade1', 'fade2'); dot.classList.toggle('keep', hasBadge());
+    if (menuOpen || dragging || hasBadge()) return;
+    idle1 = setTimeout(function(){ dot.classList.add('fade1'); }, 3000);
+    idle2 = setTimeout(function(){ dot.classList.remove('fade1'); dot.classList.add('fade2'); }, 10000);
+  }
+  function open(on) {
+    menuOpen = !!on; menu.style.display = on ? 'block' : 'none'; mask.style.display = on ? 'block' : 'none'; dot.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { // 往畫面內側、空間較大的一邊展開
+      const r = dot.getBoundingClientRect(), pw = 230, ph = menu.offsetHeight || 160;
+      let x = dpos.side === 'R' ? r.right - pw : r.left; x = Math.max(8, Math.min(vw() - pw - 8, x));
+      const below = r.top < vh() * 0.55; let y = below ? r.bottom + 10 : r.top - ph - 10; y = Math.max(8, Math.min(vh() - ph - 8, y));
+      menu.style.left = x + 'px'; menu.style.top = y + 'px'; menu.style.transformOrigin = (dpos.side === 'R' ? 'right ' : 'left ') + (below ? 'top' : 'bottom');
+    }
+    wakeDot();
+  }
+  let psx = 0, psy = 0, pox = 0, poy = 0, pid = null, pmoved = false;
+  dot.addEventListener('pointerdown', function(e) {
+    if (e.button > 0) return; pid = e.pointerId; try { dot.setPointerCapture(pid); } catch (x) {}
+    psx = e.clientX; psy = e.clientY; pox = parseFloat(dot.style.left) || 0; poy = parseFloat(dot.style.top) || 0; pmoved = false;
+    dot.classList.remove('snap', 'fade1', 'fade2'); clearTimeout(idle1); clearTimeout(idle2);
+  });
+  dot.addEventListener('pointermove', function(e) {
+    if (pid !== e.pointerId) return; const dx = e.clientX - psx, dy = e.clientY - psy;
+    if (!pmoved && Math.hypot(dx, dy) < 6) return; // 移動不到 6px 當作點擊
+    if (!pmoved) { pmoved = true; dragging = true; dot.classList.add('drag'); if (menuOpen) open(false); }
+    const r = yRange();
+    dot.style.left = Math.max(0, Math.min(vw() - 48, pox + dx)) + 'px';
+    dot.style.top = Math.max(r[0] - 20, Math.min(r[1] + 10, poy + dy)) + 'px';
+  });
+  function pend(e) {
+    if (pid !== e.pointerId) return; try { dot.releasePointerCapture(pid); } catch (x) {} pid = null;
+    if (pmoved) {
+      const r = yRange(), cx = parseFloat(dot.style.left) + 24, y = parseFloat(dot.style.top);
+      dpos.side = cx < vw() / 2 ? 'L' : 'R'; dpos.y = Math.max(0, Math.min(1, (y - r[0]) / Math.max(1, r[1] - r[0])));
+      dragging = false; dot.classList.remove('drag'); dotPlace(true); lsSet('dot_pos', JSON.stringify(dpos)); wakeDot();
+    } else if (e.type === 'pointerup') { open(!menuOpen); }
+  }
+  dot.addEventListener('pointerup', pend); dot.addEventListener('pointercancel', pend);
+  dot.addEventListener('click', function(e) { e.stopPropagation(); if (e.detail === 0) open(!menuOpen); }); // 鍵盤 Enter/空白鍵
+  dot.addEventListener('focus', wakeDot);
+  window.addEventListener('resize', function(){ dotPlace(false); if (menuOpen) open(false); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function(){ dotPlace(false); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && menuOpen) open(false); });
+  searchEl.addEventListener('focus', function(){ document.body.classList.add('typing'); if (menuOpen) open(false); });
+  searchEl.addEventListener('blur', function(){ document.body.classList.remove('typing'); wakeDot(); });
+  dotPlace(false); wakeDot();
   mask.addEventListener('click', function() { open(false); });
   document.getElementById('menuScan').addEventListener('click', function() { open(false); showScreen('scanScreen'); });
   ['scanPill','scanFab'].forEach(function(id){ document.getElementById(id).addEventListener('click', function() { showScreen('scanScreen'); }); });
