@@ -347,7 +347,7 @@
     <div id="micWrap">
       <div class="micbox"><i class="ring r1"></i><i class="ring w"></i><i class="ring w w2"></i><i class="ring w w3"></i><i class="ring spin"></i>
         <button id="micBtn" aria-label="語音搜尋"><svg class="ml" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-      <div id="micLab" role="status" aria-live="polite">點擊語音搜尋</div>
+      <div id="micLab" role="status" aria-live="polite"></div>
       <button id="scanPill" type="button"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>掃碼語音</button>
     </div>
   </div>
@@ -422,7 +422,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-14b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-14c'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -1485,7 +1485,7 @@ document.getElementById('clearBtn').addEventListener('click', function() { goHom
   if (!SR) return; // 這個瀏覽器不支援語音辨識(例如部分 iPhone),就不顯示麥克風
   document.body.classList.add('sr');
   const micWrap = document.getElementById('micWrap'), micLab = document.getElementById('micLab'), micFab = document.getElementById('micFab');
-  const LAB0 = '點擊語音搜尋'; let labTimer = null;
+  const LAB0 = ''; // 待機不顯示字,只有聆聽/辨識/出錯才出現文字(麥克風按鈕仍有 aria-label) let labTimer = null;
   function micState(cls, text, ms) { micWrap.classList.remove('listening','recog','ok','err'); if (cls) micWrap.classList.add(cls); micLab.textContent = text || LAB0; clearTimeout(labTimer); if (ms) labTimer = setTimeout(function(){ micState('', ''); }, ms); }
   micFab.addEventListener('click', function(){ micBtn.click(); });
   // 語音模式:調劑(念調劑檯料位號) / UD(念「/」後面的料位號、少用藥區)
