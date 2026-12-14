@@ -422,7 +422,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-14a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-14b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -467,7 +467,9 @@ function updateHomeView() {
   if (window.dotPlace) window.dotPlace();
 }
 
+let filterFrom = null; // 從哪一頁點進分類的(從「區域與設定」進來,返回時要回那一頁)
 function setFilter(name) {
+  filterFrom = curScreen === 'moreScreen' ? 'moreScreen' : null;
   voiceHits = null; voiceMsg = '';
   activeFilter = name;
   document.getElementById('search').value = '';
@@ -897,7 +899,12 @@ function goHome() {
   updateHomeView();
   window.scrollTo({ top: 0 });
 }
-document.getElementById('homeBtn').addEventListener('click', goHome);
+document.getElementById('homeBtn').addEventListener('click', function() {
+  const hasQ = !!(document.getElementById('search').value || '').trim();
+  const back = filterFrom === 'moreScreen' && !hasQ;
+  filterFrom = null; goHome();
+  if (back) showScreen('moreScreen'); // 從「區域與設定」點進分類 → 返回就回到那一頁
+});
 document.getElementById('clearBtn').addEventListener('click', function() { goHome(); document.getElementById('search').focus(); });
 
 // ==================== 掃碼語音(掃描藥袋 QR → 唸出料位號與中文名) ====================
@@ -2125,6 +2132,8 @@ silentCheckAppUpdate(); // 打開 App 時悄悄檢查一次有沒有新版(有�
     } else if (curScreen === 'homeScreen') {
       const hb = document.getElementById('homeBtn');
       if (getComputedStyle(hb).display !== 'none') hb.click();
+    } else if (curScreen === 'moreScreen' || curScreen === 'scanScreen') {
+      document.getElementById('subBack').click(); // 區域與設定、掃碼頁:右滑回首頁
     }
   }, { passive: true });
   document.addEventListener('touchcancel', function() { ok = false; }, { passive: true });
