@@ -422,7 +422,7 @@
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2026-12-16a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2026-12-16b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -1438,25 +1438,24 @@ document.getElementById('clearBtn').addEventListener('click', function() { goHom
   });
   function hyShow(html) { hyInfo.innerHTML = html; hyInfo.style.display = 'block'; }
   document.getElementById('hyInfoBtn').addEventListener('click', function() {
-    hyShow('<div class="hd"><b>和煬週流程說明</b><button data-hy="close">關閉</button></div>' +
-      '<h3>每兩週的週四(和煬養護中心)</h3><div>醫師外出看診、開藥後,藥單藥袋會從藥局印表機印出來(約十點多),就可以開始備藥、丟藥盤。</div>' +
-      '<h3>怎麼用</h3><div>掃藥袋上的 QR Code,程式會唸出處理方式;劑量和用法要自己看藥單。</div>' +
-      '<h3>先看藥單上的用法(最優先)</h3>' +
-      '<div>⚪ 用法是 <b>特殊用法、ASO、PRN、PON、QOD</b> → 直接放進藥袋,不用撥藥,也不用分用法和劑量。</div>' +
-      '<div>🔴 每次服用數量<b>不是整數</b>(例如半顆) → 撥藥丟備盤,藥單畫底線;<b>就算這個藥有藥盒也一樣</b>。</div>' +
-      '<div>以上都不是 → 才看掃碼結果的分類(藥包機、藥盒、備盤)。</div>' +
-      '<div style="color:#888">只照藥單上寫的用法判斷,其他用法不另外加。</div>' +
-      '<h3>處理方式</h3>' +
-      '<div>🟢 <b>藥包機</b>:藥包機自動跑,不用處理。</div>' +
-      '<div>🔵 <b>有藥盒</b>:撥進藥包機的藥盒即可。</div>' +
-      '<div>🟠 <b>備盤</b>(沒有藥盒的藥):剝出來放夾鏈袋,藥丟備盤。</div>' +
-      '<div>⚪ <b>放藥袋</b>:藥或藥膏直接放進藥袋。</div>' +
-      '<div>🟣 <b>特殊用法</b>:直接放進藥袋。</div>' +
-      '<div>🔴 <b>半粒</b>(藥單上是 0.5 粒):不管原本是藥包機或藥盒,都要剝半、放夾鏈袋、丟備盤。</div>' +
-      '<h3>記得</h3><div>只要有丟備盤的藥(🟠、🔴),都要在<b>藥單上把那筆藥畫紅色</b>。</div>' +
-      '<h3>撥藥裝進夾鏈袋時請注意</h3><div>① 確認數量,避免數量不夠丟備盤。② 留有藥名標示的外包裝,讓丟備盤的人員確認藥品。</div>' +
-      '<h3>最後</h3><div>裝訂有藥的藥袋,備盤的藥夾在藥袋上,備藥結束。</div>' +
-      '<h3>掃完發現分類不對?</h3><div>掃碼結果下方有「改分類」,選了之後這支手機以後都會照新的分類。「這筆是 0.5 粒」只影響這一筆。</div>');
+    hyShow('<div class="hd"><b>和煬週備藥作業說明</b><button data-hy="close">關閉</button></div>' +
+      '<h3>一、作業時程</h3>' +
+      '<div><b>週期</b>:每兩週週四,和煬養護中心外診看診。</div>' +
+      '<div><b>前置作業(前一日,週三)</b>:取出上次和煬藥單及藥包機藥盒 → 核算各藥盒前次用量 → 依總量補藥至藥盒 → 放回藥包機。</div>' +
+      '<div><b>當日作業(週四)</b>:約上午十點多,外診醫師開立處方後,藥局產出 F 藥單與藥袋,即開始備藥。</div>' +
+      '<h3>二、掃碼確認藥盒</h3>' +
+      '<div>掃描藥袋 QR Code,確認該藥品是否設有藥包機藥盒,並以語音提示:</div>' +
+      '<div>・設有藥盒:「有藥盒,請確認用量用法」</div>' +
+      '<div>・未設藥盒:「無藥盒,請撥藥,確認用量用法」</div>' +
+      '<div style="color:#888">用量及用法須由人員對照藥單核對,系統不提供。</div>' +
+      '<h3>三、直接裝入藥袋之用法</h3>' +
+      '<div>藥單用法為 <b>特殊用法、ASO、PRN、PON、QOD</b> 者,直接裝入藥袋,毋須撥藥。</div>' +
+      '<div style="color:#888">僅依藥單所載用法判斷。</div>' +
+      '<h3>四、撥藥注意事項</h3>' +
+      '<div>① 確認數量,避免備盤數量不足。</div>' +
+      '<div>② 保留含藥名標示之外包裝,供備盤人員核對藥品。</div>' +
+      '<h3>五、完成</h3>' +
+      '<div>裝訂有藥之藥袋,備盤藥品夾附於藥袋,備藥完成。</div>');
   });
   document.getElementById('hyHistBtn').addEventListener('click', function() {
     const o = hyLog(), ks = Object.keys(o).sort().reverse();
