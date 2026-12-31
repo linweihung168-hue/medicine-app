@@ -386,7 +386,7 @@ window.APP_THEMES = [
   .scan-tools { display: flex; justify-content: center; }
   #scanRateBtn { background: var(--fill); border: none; color: var(--label); border-radius: 14px; font-size: 14px; font-weight: 600; padding: 7px 18px; }
   #camBox { position: relative; background: #000; border-radius: 16px; overflow: hidden; height: 46vh; min-height: 220px; display: none; }
-  #camBox video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #camBox video { width: 100%; height: 100%; object-fit: cover; display: block; }
   #camFlash { position: absolute; inset: 0; background: rgba(52,199,89,.5); opacity: 0; transition: opacity .25s; pointer-events: none; }
   #camZoom { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: var(--on-solid); border: 0; border-radius: 14px; font-size: 14px; padding: 6px 14px; display: none; }
   #camMsg { font-size: 14px; color: var(--red); text-align: center; }
@@ -636,7 +636,7 @@ window.APP_THEMES = [
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2027-01-01b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2027-01-01c'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
