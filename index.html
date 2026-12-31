@@ -636,7 +636,7 @@ window.APP_THEMES = [
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2027-01-01a'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2027-01-01b'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -2238,6 +2238,7 @@ let edgeGestureActive = false; // 選單開合／詳細頁返回這兩個手勢�
   document.addEventListener('touchstart', function(e) {
     if (!document.getElementById('homeScreen').classList.contains('active')) return;
     if (edgeGestureActive) return;
+    if (document.getElementById('themeSheet').classList.contains('show')) return; // 主題面板開著時,下拉刷新不介入,面板才能上下捲動
     if (window.scrollY > 0) return;
     startY = e.touches[0].clientY;
     pulling = true;
