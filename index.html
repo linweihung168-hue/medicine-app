@@ -402,6 +402,7 @@ window.APP_THEMES = [
   .scan-tools { gap: 10px; flex-wrap: wrap; }
   #scanRateBtn, #hyModeBtn, #hyVoiceBtn { background: var(--fill); border: none; color: var(--label); border-radius: 14px; font-size: 14px; font-weight: 600; padding: 7px 18px; }
   #hyModeBtn.on { background: #6b4fbb; color: var(--on-solid); }
+  #hyModeBtn.off { opacity: .6; }
   #hyBar { display: none; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
   #hyBar button { background: var(--surface); border: 1px solid var(--border); color: var(--label); border-radius: 14px; font-size: 14px; font-weight: 600; padding: 7px 16px; }
   #hyCount { font-size: 14px; color: var(--sec); width: 100%; text-align: center; }
@@ -636,7 +637,7 @@ window.APP_THEMES = [
 <script>
 // ==================== 全域設定與狀態 ====================
 const API_URL = 'https://script.google.com/macros/s/AKfycbzr7DIlHyO81RHvCX5WKbbs0Rj3q4BziyNQBOvqYnlFg8aGXfIvrAgPbgB_rNC30lqhIw/exec';
-const APP_BUILD = '2027-01-01c'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
+const APP_BUILD = '2027-01-01d'; // 每次改完程式碼就手動改這串,用來讓「更新」徽章知道程式碼換過了
 
 let rawData = [];
 let activeFilter = null;
@@ -1635,17 +1636,22 @@ document.getElementById('clearBtn').addEventListener('click', function() { goHom
     hyLast.cat = sel.value; hyLast.src = '手動'; hyLogUpdate(); hyRender();
     hySay(HY[hyLast.half ? 'half' : hyLast.cat].say + speechName(hyLast.name));
   });
+  const HY_OPEN = false; // 和煬模式尚未開放:改成 true 即恢復原功能
+  if (!HY_OPEN) hyMode = false;
   const hyModeBtn = document.getElementById('hyModeBtn'), hyBar = document.getElementById('hyBar'), hyInfo = document.getElementById('hyInfo');
   const hyVoiceBtn = document.getElementById('hyVoiceBtn');
   function hyPaintMode() {
-    hyModeBtn.textContent = hyMode ? '模式:和煬' : '模式:一般';
+    hyModeBtn.textContent = !HY_OPEN ? '和煬模式:尚未開放' : (hyMode ? '模式:和煬' : '模式:一般');
+    hyModeBtn.classList.toggle('off', !HY_OPEN);
     hyModeBtn.classList.toggle('on', hyMode);
     hyBar.style.display = hyMode ? 'flex' : 'none';
     if (!hyMode) { hyInfo.style.display = 'none'; resultBox.className = ''; resultBox.style.display = 'none'; hyLast = null; }
     else hyPaintCount();
     hyVoiceBtn.textContent = '語音:' + (hyVoice ? '開' : '關');
   }
-  hyModeBtn.addEventListener('click', function() { hyMode = !hyMode; hyPaintMode(); if (hyMode) hySay('和煬模式'); });
+  hyModeBtn.addEventListener('click', function() {
+    if (!HY_OPEN) { camMsg.textContent = '和煬模式尚未開放此功能'; clearTimeout(hyModeBtn._t); hyModeBtn._t = setTimeout(function() { if (camMsg.textContent === '和煬模式尚未開放此功能') camMsg.textContent = ''; }, 3000); return; }
+    hyMode = !hyMode; hyPaintMode(); if (hyMode) hySay('和煬模式'); });
   hyVoiceBtn.addEventListener('click', function() {
     hyVoice = !hyVoice; lsSet('hy_voice', hyVoice ? '1' : '0'); hyPaintMode();
     if (!hyVoice && window.speechSynthesis) speechSynthesis.cancel();
